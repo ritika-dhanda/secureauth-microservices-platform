@@ -1,0 +1,48 @@
+version: '3.8'
+
+# services:
+
+#   mongo:
+#     image: mongo
+#     container_name: mongo-db
+#     ports:
+#       - "27017:27017"
+
+#   auth-service:
+#     build: ./auth-service
+#     ports:
+#       - "4000:4000"
+#     env_file:
+#       - ./auth-service/.env
+#     depends_on:
+#       - mongo
+services:
+  mongo:
+    image: mongo
+    ports:
+      - "27017:27017"
+
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "4000:4000"
+    depends_on:
+      - mongo
+  user-service:
+    build: ./user-service
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./user-service/.env
+    depends_on:
+      - mongo
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./api-gateway/.env
+    depends_on:
+      - auth-service
+      - user-service
